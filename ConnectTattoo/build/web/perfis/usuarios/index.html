@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Perfil do Usuário - ConnectTattoo</title>
+        <link rel="stylesheet" href="../../assets/css/main.css">
+        <style>
+            .layout{display:grid;grid-template-columns:25% 50% 25%;gap:16px;align-items:start;padding:16px}
+            .painel-perfil{position:relative}
+            .perfil-sticky{position:sticky;top:16px}
+            .perfil-cabecalho{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;background:#C4C4C4;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+            .perfil-photo{width:150px;height:150px;border-radius:50%;object-fit:cover;background:#eaeaea}
+            .perfil-name{font-size:1.5rem;font-weight:600}
+            .info{display:grid;gap:12px;padding:16px;background:#C4C4C4;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+            .detalhes{background:#C4C4C4;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);padding:16px;min-height:200px}
+            .item-detalhe{display:flex;justify-content:space-between;gap:12px;padding:8px;background:#f6f6f6;border-radius:8px}
+            .painel-lateral{background:#C4C4C4;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);padding:16px;min-height:200px}
+            .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:24px}
+            .modal.open{display:flex}
+            .modal-content{max-width:90vw;max-height:90vh;background:#fff;border-radius:10px;overflow:hidden}
+            .modal-img{max-width:90vw;max-height:90vh;display:block}
+            .modal-close{position:absolute;top:16px;right:16px;background:#fff;border:none;border-radius:6px;padding:8px 12px;cursor:pointer}
+            @media (max-width:1024px){.layout{grid-template-columns:1fr}}
+            @media (max-width:480px){.profile-name{font-size:1.25rem}}
+        </style>
+    </head>
+    <body>
+        <header class="site-cabecalho">
+            <div class="container cabecalho-bar">
+                <h1 class="brand">
+                    <a href="../index.html" class="brand-link" aria-label="Ir para a página inicial">ConnectTattoo</a>
+                </h1>
+                <nav class="nav" aria-label="Primário">
+                    <a href="../index.html" class="nav-link" aria-label="Início">
+                        <img src="../../assets/images/Logo.png" class="nav-logo" alt="Logotipo ConnectTattoo" loading="lazy" decoding="async" onerror="this.style.display='none'">
+                    </a>
+                    <a href="#" class="nav-link" aria-disabled="true">sobre</a>
+                </nav>
+            </div>
+        </header>
+        <main class="main" role="main">
+            <div class="layout" aria-label="Layout 25-50-25">
+                <aside class="painel-perfil">
+                    <div class="perfil-sticky">
+                        <div class="perfil-cabecalho">
+                            <img src="../../assets/images/profile-placeholder.jpeg" alt="Foto do Usuário" class="perfil-photo" id="profilePhoto" loading="lazy" decoding="async">
+                            <div class="perfil-name" id="profileName">Nome do Usuário</div>
+                        </div>
+                        <div class="info">
+                            <div class="item-detalhe"><span>Nome completo</span><strong id="userFullName">Nome do Usuário</strong></div>
+                            <div class="item-detalhe"><span>E-mail</span><strong id="userEmail">usuario@example.com</strong></div>
+                            <div class="item-detalhe"><span>Telefone</span><strong id="userPhone">(opcional)</strong></div>
+                            <div class="item-detalhe"><span>Data de cadastro</span><strong id="userCreatedAt">2025-01-01</strong></div>
+                        </div>
+                    </div>
+                </aside>
+                <section class="detalhes" aria-labelledby="details-title">
+                    <h3 id="details-title" class="card-subtitle">Detalhes do Usuário</h3>
+                    <p>Este perfil exibe apenas informações essenciais do usuário.</p>
+                </section>
+                <aside class="painel-lateral" aria-label="Área direita">
+                    <h3 class="card-subtitle">Reservado</h3>
+                    <p>Espaço para futuras implementações: estatísticas, recomendações ou configurações.</p>
+                </aside>
+            </div>
+        </main>
+        <div class="modal" id="imgModal" aria-hidden="true" role="dialog">
+            <button class="modal-close" id="modalClose" aria-label="Fechar">Fechar</button>
+            <div class="modal-content"><img class="modal-img" id="modalImg" alt="Visualização"></div>
+        </div>
+        <script>
+            (function(){
+                const modal = document.getElementById('imgModal');
+                const modalImg = document.getElementById('modalImg');
+                const closeBtn = document.getElementById('modalClose');
+                const photo = document.getElementById('profilePhoto');
+                if(photo){
+                    photo.addEventListener('click',()=>{ modalImg.src = photo.src; modal.classList.add('open'); modal.setAttribute('aria-hidden','false'); });
+                }
+                function close(){ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); modalImg.src=''; }
+                closeBtn.addEventListener('click', close);
+                modal.addEventListener('click', e=>{ if(e.target===modal) close(); });
+                document.addEventListener('keydown', e=>{ if(e.key==='Escape') close(); });
+            })();
+        </script>
+    </body>
+    </html>

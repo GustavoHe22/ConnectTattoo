@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Nova Postagem - ConnectTattoo</title>
+        <link rel="stylesheet" href="../../assets/css/main.css">
+        <style>
+            .container{max-width:1200px;margin:0 auto;padding:24px;width:95vw;display:flex;justify-content:center}
+            .card{background:#1F1F1F;color:#FFFFFF;border:1px solid #333;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:24px;width:100%;max-width:1000px;margin:0 auto}
+            .field{margin-bottom:16px}
+            .input{width:100%}
+            textarea.input{min-height:140px}
+            .preview{display:flex;justify-content:center;align-items:center;background:#f6f6f6;border:1px dashed #ccc;border-radius:8px;min-height:360px}
+            .preview img{max-width:100%;height:auto;display:block}
+            .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:16px}
+            .loader{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);align-items:center;justify-content:center;z-index:1000}
+            .loader.show{display:flex}
+            .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:8px;display:none;z-index:1001}
+            .toast.show{display:block}
+            @media (max-width:1024px){.container{max-width:90vw;padding:16px;display:block}.card{padding:16px;max-width:100%}.preview{min-height:260px}}
+            @media (max-width:480px){.container{padding:12px}.preview{min-height:200px}}
+        </style>
+    </head>
+    <body>
+        <header class="site-cabecalho">
+            <style>
+                .cabecalho-bar{display:flex;justify-content:space-between;align-items:center}
+                .brand-wrap{display:flex;align-items:center;gap:8px}
+                .brand-wrap .brand-text{font-size:.9rem;color:var(--accent)}
+                .nav-actions{display:flex;gap:8px}
+                .nav-actions .botao:not(.botao-danger){padding:6px 10px;border-radius:8px;border:1px solid #ccc;background:#fff;color:#000}
+                .nav-actions .botao:hover{background:#f2f2f2}
+                .nav-actions .botao:active{transform:scale(.98)}
+                @media (max-width:768px){.brand-text{display:none}.nav-actions .botao:not(.botao-danger){padding:6px 8px}}
+            </style>
+            <div class="container cabecalho-bar">
+                <a href="../../feed/index.jsp" class="brand-wrap brand-link" aria-label="Ir para o feed">
+                    <img src="../../assets/images/Logo.png" class="nav-logo" alt="Logotipo" loading="lazy" decoding="async" style="width:36px;height:36px">
+                    <span class="brand-text">ConnectTattoo</span>
+                </a>
+                <div class="nav-actions"></div>
+            </div>
+        </header>
+        <main class="main" role="main">
+            <div class="container">
+                <section class="card" aria-labelledby="newpost-title">
+                    <h2 id="newpost-title" class="card-title">Nova Postagem</h2>
+                    <form id="post-form" class="form" method="post" action="./criar.jsp" enctype="multipart/form-data" novalidate>
+                        <div class="field">
+                            <label for="descricao">Descrição</label>
+                            <textarea id="descricao" name="descricao" class="input" maxlength="280" rows="4" placeholder="Descreva sua postagem"></textarea>
+                            <small id="desc-count" class="help">0/280</small>
+                            <div id="desc-error" class="error" aria-live="polite"></div>
+                        </div>
+                        <div class="field">
+                            <label for="imagem">Imagem</label>
+                            <input id="imagem" name="imagem" type="file" accept="image/jpeg,image/png,image/svg+xml" class="input">
+                            <div id="img-error" class="error" aria-live="polite"></div>
+                        </div>
+                        <div class="preview" id="preview"><span>Pré-visualização</span></div>
+                        <div class="actions">
+                            <button type="button" id="cancel" class="botao botao-outline" aria-label="Cancelar">Cancelar</button>
+                            <button type="submit" class="botao botao-primary">Publicar</button>
+                        </div>
+                        <input type="hidden" id="img_b64" name="img_b64">
+                        <input type="hidden" id="img_type" name="img_type">
+                        <input type="hidden" id="img_size" name="img_size">
+                    </form>
+                </section>
+            </div>
+        </main>
+        <div class="loader" id="loader"><div class="card" style="padding:12px">Processando...</div></div>
+        <div class="toast" id="toast"></div>
+        <script>
+            (function(){
+                const form = document.getElementById('post-form');
+                const desc = document.getElementById('descricao');
+                const descCount = document.getElementById('desc-count');
+                const descError = document.getElementById('desc-error');
+                const file = document.getElementById('imagem');
+                const imgError = document.getElementById('img-error');
+                const preview = document.getElementById('preview');
+                const loader = document.getElementById('loader');
+                const toast = document.getElementById('toast');
+                const cancel = document.getElementById('cancel');
+                const card = document.querySelector('.card');
+                function showToast(t){ toast.textContent=t; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'),2000); }
+                function sanitize(s){ return s.replace(/[<>]/g,'').trim(); }
+                function validType(t){ return ['image/jpeg','image/png','image/svg+xml'].indexOf(t)>=0; }
+                function validSize(n){ return n>0 && n<=5*1024*1024; }
+                desc.addEventListener('input',()=>{ descCount.textContent = desc.value.length + '/280'; });
+                file.addEventListener('change',()=>{
+                    imgError.textContent='';
+                    preview.innerHTML='';
+                    const f = file.files[0];
+                    if(!f) { preview.textContent='Pré-visualização'; return; }
+                    if(!validType(f.type)){ imgError.textContent='Formato inválido'; file.value=''; preview.textContent='Pré-visualização'; return; }
+                    if(!validSize(f.size)){ imgError.textContent='Imagem muito grande'; file.value=''; preview.textContent='Pré-visualização'; return; }
+                    const url = URL.createObjectURL(f);
+                    const img = document.createElement('img'); img.src = url; img.alt = 'Pré-visualização'; img.loading='lazy'; img.decoding='async';
+                    preview.appendChild(img);
+                });
+                cancel.addEventListener('click',()=>{ window.location.href='../../feed/index.jsp'; });
+                form.addEventListener('submit', async (e)=>{
+                    e.preventDefault();
+                    descError.textContent=''; imgError.textContent='';
+                    const d = sanitize(desc.value);
+                    const f = file.files[0];
+                    if(!d){ descError.textContent='Descrição é obrigatória'; return; }
+                    if(!f){ imgError.textContent='Imagem é obrigatória'; return; }
+                    if(!validType(f.type)){ imgError.textContent='Formato inválido'; return; }
+                    if(!validSize(f.size)){ imgError.textContent='Imagem muito grande'; return; }
+                    loader.classList.add('show');
+                    try{
+                        const reader = new FileReader();
+                        reader.onload = function(){
+                            const dataUrl = reader.result;
+                            const comma = dataUrl.indexOf(',');
+                            const b64 = dataUrl.substring(comma+1);
+                            document.getElementById('img_b64').value = b64;
+                            document.getElementById('img_type').value = f.type;
+                            document.getElementById('img_size').value = String(f.size);
+                            form.setAttribute('method','post');
+                            form.setAttribute('action','./criar.jsp');
+                            form.submit();
+                        };
+                        reader.onerror = function(){ showToast('Erro ao processar imagem'); };
+                        reader.readAsDataURL(f);
+                    }catch(err){ showToast('Falha ao publicar'); }
+                    finally{ loader.classList.remove('show'); }
+                });
+            })();
+        </script>
+    </body>
+    </html>

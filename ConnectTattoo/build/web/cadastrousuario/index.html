@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Cadastro Usuário - ConnectTattoo</title>
+        <link rel="stylesheet" href="../assets/css/main.css">
+    </head>
+    <body>
+        <header class="site-cabecalho">
+            <style>
+                .cabecalho-bar{display:flex;justify-content:space-between;align-items:center}
+                .brand-wrap{display:flex;align-items:center;gap:8px}
+                .brand-wrap .brand-text{font-size:.9rem;color:var(--accent)}
+                .nav-actions{display:flex;gap:8px}
+                .nav-actions .botao:not(.botao-danger){padding:6px 10px;border-radius:8px;border:1px solid #ccc;background:#fff;color:#000}
+                .nav-actions .botao:hover{background:#f2f2f2}
+                .nav-actions .botao:active{transform:scale(.98)}
+                @media (max-width:768px){.brand-text{display:none}.nav-actions .botao:not(.botao-danger){padding:6px 8px}}
+            </style>
+            <div class="container cabecalho-bar">
+                <div class="brand-wrap">
+                    <img src="../assets/images/Logo.png" alt="Logo" class="nav-logo" loading="lazy" decoding="async" style="width:36px;height:36px">
+                    <span class="brand-text">ConnectTattoo</span>
+                </div>
+                <div class="nav-actions"></div>
+            </div>
+        </header>
+        <main class="main" role="main">
+            <section class="card card-contrast" aria-labelledby="usuario-title">
+                <h2 id="usuario-title" class="card-title">Cadastro Usuário</h2>
+                <form id="usuario-form" class="form" novalidate method="post" action="usuario.jsp">
+                    <div class="field">
+                        <label for="nome">Nome</label>
+                        <input id="nome" name="nome" type="text" class="input" required maxlength="30" placeholder="Seu nome" aria-describedby="nome-error" aria-invalid="false">
+                        <div id="nome-error" class="error" aria-live="polite"></div>
+                    </div>
+                    <div class="field">
+                        <label for="email">E-mail</label>
+                        <input id="email" name="email" type="email" class="input" required maxlength="70" placeholder="voce@exemplo.com" aria-describedby="email-error" aria-invalid="false">
+                        <div id="email-error" class="error" aria-live="polite"></div>
+                    </div>
+                    <div class="field">
+                        <label for="sexo">Sexo</label>
+                        <select id="sexo" name="sexo" class="input" required aria-describedby="sexo-error" aria-invalid="false">
+                            <option value="" disabled selected>Selecione</option>
+                            <option value="Masculino">Masculino</option>
+                            <option value="Feminino">Feminino</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                        <div id="sexo-error" class="error" aria-live="polite"></div>
+                    </div>
+                    <div class="field">
+                        <label for="telefone">Telefone</label>
+                        <input id="telefone" name="telefone" type="tel" class="input" required minlength="10" maxlength="15" inputmode="numeric" pattern="^\d{10,15}$" placeholder="Somente números" aria-describedby="telefone-error" aria-invalid="false">
+                        <div id="telefone-error" class="error" aria-live="polite"></div>
+                    </div>
+                    <div class="field">
+                        <label for="CPF">CPF</label>
+                        <input id="CPF" name="CPF" type="text" class="input" required minlength="11" maxlength="11" inputmode="numeric" pattern="^\d{11}$" placeholder="Somente números" aria-describedby="cpf-error" aria-invalid="false">
+                        <div id="cpf-error" class="error" aria-live="polite"></div>
+                    </div>
+                    <div class="field">
+                        <label for="nascimento">Data de Nascimento</label>
+                        <input id="nascimento" name="nascimento" type="date" class="input" required aria-describedby="nasc-error" aria-invalid="false">
+                        <div id="nasc-error" class="error" aria-live="polite"></div>
+                    </div>
+                    <div class="field">
+                        <label for="senha">Senha</label>
+                        <input id="senha" name="senha" type="password" class="input" required minlength="8" maxlength="18" placeholder="Crie uma senha" aria-describedby="senha-error" aria-invalid="false">
+                        <div id="senha-error" class="error" aria-live="polite"></div>
+                    </div>
+                    <div class="actions">
+                        <button type="submit" class="botao botao-primary">Cadastrar</button>
+                        <a href="../index.jsp" class="botao botao-outline">Voltar</a>
+                    </div>
+                </form>
+            </section>
+        </main>
+        <script>
+            (function(){
+                const form = document.getElementById('usuario-form');
+                const telEl = document.getElementById('telefone');
+                const cpfEl = document.getElementById('CPF');
+                telEl && telEl.addEventListener('input',()=>{ telEl.value = (telEl.value||'').replace(/\D/g,'').slice(0,15); });
+                cpfEl && cpfEl.addEventListener('input',()=>{ cpfEl.value = (cpfEl.value||'').replace(/\D/g,'').slice(0,11); });
+                const fields = [
+                  { id:'nome', check:(v)=>v.length>0 && v.length<=30, msg:'Informe o nome (máx. 30).' },
+                  { id:'email', check:(v)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length<=70, msg:'E-mail inválido (máx. 70).' },
+                  { id:'sexo', check:(v)=>['Masculino','Feminino','Outro'].includes(v), msg:'Selecione Masculino, Feminino ou Outro.' },
+                  { id:'telefone', check:(v)=>/^\d{10,15}$/.test(v), msg:'Telefone deve ter 10 a 15 dígitos.' },
+                  { id:'CPF', check:(v)=>/^\d{11}$/.test(v), msg:'CPF deve ter 11 dígitos.' },
+                  { id:'nascimento', check:(v)=>!!v, msg:'Informe a data de nascimento.' },
+                  { id:'senha', check:(v)=>v.length>=8 && v.length<=18, msg:'Senha deve ter entre 8 e 18 caracteres.' }
+                ];
+                form.addEventListener('submit', function(e){
+                    console.log('submit: iniciado');
+                    e.preventDefault();
+                    let ok = true;
+                    const payload = {};
+                    fields.forEach(f=>{
+                        const el = document.getElementById(f.id);
+                        const val = (el.value||'').trim();
+                        const err = document.getElementById(f.id+'-error');
+                        el.setAttribute('aria-invalid','false');
+                        err && (err.textContent='');
+                        if(!f.check(val)){
+                            el.setAttribute('aria-invalid','true');
+                            err && (err.textContent = f.msg);
+                            ok = false;
+                        }
+                        payload[f.id] = val;
+                    });
+                    console.log('submit: validação', { ok, payload });
+                    if(ok){
+                        console.log('submit: enviando POST para', form.action);
+                        form.submit();
+                    }
+                });
+            })();
+        </script>
+    </body>
+</html>
